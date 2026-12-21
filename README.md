@@ -348,3 +348,33 @@ These are follow-up work, not implemented upgrades:
 4. **Voyage saves:** versioned project-isolated desktop/web storage for hull modules, cargo, carried/dropped crates, tide, generated terrain edits and recovered sites. Restore safely across swimming/diving transitions, with restart and browser reload tests. The current voyage is session-only: there is no autosave yet.
 
 The first slice deliberately fixes swimming, shallow diving and camera framing before deeper upgrade progression. The side-view interior is authored gameplay, not a geometrically extracted cross-section of the voxel pool. Caches and visited sites retain history only for the current voyage until the save slice is built.
+
+## Development
+
+Low Tide is a [Sindri](https://github.com/vardirhq/sindri-engine) project: the
+game is `assets/` (its scene, prefabs and Decay), `art/` holds the scripts that
+draw its textures and lay out the scene, and `src/` with `tests/` is the
+headless harness that plays it. It builds against the engine commit in
+`.sindri-engine`; `python3 tools/pin_engine.py <commit>` moves the pin.
+
+```sh
+cargo test                       # plays voyages headlessly against the pinned engine
+```
+
+For the project checks, use the engine's tools at the same commit:
+
+```sh
+git clone https://github.com/vardirhq/sindri-engine ../sindri-engine
+git -C ../sindri-engine checkout "$(cat .sindri-engine)"
+cargo run -q --manifest-path ../sindri-engine/Cargo.toml -p decay-lsp -- --check .
+cargo run -q --manifest-path ../sindri-engine/Cargo.toml -p sindri-cli -- project check .
+```
+
+CI runs all of these on every push and pull request and deploys `main` to
+Pages at <https://sindri-games.github.io/low-tide/>. A nightly run checks the
+game against the engine's `main`, so a breaking engine change shows up within
+a day.
+
+The game's history before it moved here is in
+[vardirhq/sindri-engine](https://github.com/vardirhq/sindri-engine) under
+`games/low-tide`; this repository carries those commits.

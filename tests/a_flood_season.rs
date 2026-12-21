@@ -120,14 +120,11 @@ fn the_same_overlay_leaves_builtin_overland_blocks_intact() {
     component.blocks = Some("builtin:blocks".into());
     component.view = sindri_scene::VoxelView::Map;
     let mut sets = sindri_scene::TileSetBindings::new();
-    sets.bind(
-        "builtin:blocks",
-        sindri_core::TileSetDocument::from_json(include_str!(
-            "../../../crates/sindri-assets/builtin/blocks/blocks.tileset"
-        ))
-        .unwrap(),
-    )
-    .unwrap();
+    let (reference, blocks) = sindri_assets::builtin_tile_sets()
+        .map(Result::unwrap)
+        .find(|(reference, _)| *reference == sindri_assets::BUILTIN_BLOCKS)
+        .expect("the engine ships its block set");
+    sets.bind(reference, blocks).unwrap();
     let before = VoxelGround::of(&component, Some(&sets)).unwrap();
     component.map_flood = Some(sindri_scene::VoxelMapFlood {
         level: 100.0,
